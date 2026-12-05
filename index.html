@@ -551,6 +551,10 @@
         .active-filters .filter-chip:hover:not(:disabled) { background: #263c60; box-shadow: none; transform: none; }
         .checkout-hint { margin: 0; color: #aab8cf; font-size: .88rem; }
         .checkout-hint-ready { color: #89e3be; }
+        .availability-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .availability-badge { display: inline-flex; min-width: 34px; min-height: 28px; align-items: center; justify-content: center; padding: 3px 10px; border: 1px solid #2b725d; border-radius: 999px; color: #a9f0d1; background: #17362f; font-size: .8rem; font-weight: 800; }
+        .availability-badge.availability-low { border-color: #806330; color: #ffe2a3; background: #382e1e; }
+        .availability-badge.availability-full { border-color: #733b4a; color: #ffc4c8; background: #321e2c; }
     </style>
 </head>
 <body>
@@ -708,7 +712,11 @@
                 <p><strong>Location:</strong> {{ lesson.location }}</p>
                 <p><strong>Schedule:</strong> {{ lesson.schedule }}</p>
                 <p><strong>Price:</strong> £{{ lesson.price }}</p>
-                <p><strong>Spaces available:</strong> {{ lesson.availability }}</p>
+                <p class="availability-row"><strong>Spaces available:</strong>
+                    <span class="availability-badge" :class="{ 'availability-low': lesson.availability > 0 && lesson.availability <= 2, 'availability-full': lesson.availability <= 0 }">
+                        {{ lesson.availability > 0 ? lesson.availability : 'Fully booked' }}
+                    </span>
+                </p>
                 <img :src="lesson.image" :alt="lesson.imageAlt">
                 <!-- Send this lesson to addToCart when clicked; disable when no spaces remain. -->
                 <p>
