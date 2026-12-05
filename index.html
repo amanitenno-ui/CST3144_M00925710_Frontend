@@ -643,6 +643,13 @@
                     </select>
                 </div>
                 <div class="filter-field">
+                    <label for="minimum-spaces-filter">At least this many spaces</label>
+                    <select id="minimum-spaces-filter" v-model.number="minimumSpaces">
+                        <option :value="0">Any number</option>
+                        <option v-for="spaces in 5" :key="spaces" :value="spaces">{{ spaces }} or more</option>
+                    </select>
+                </div>
+                <div class="filter-field">
                     <label for="sort-type">Sort by</label>
                     <select id="sort-type" v-model="sortType">
                         <option value="subject">Subject</option>
@@ -823,6 +830,7 @@
                     minimumPrice: '',
                     maximumPrice: '',
                     availabilityFilter: 'all',
+                    minimumSpaces: 0,
                     loadingLessons: true,
                     lessonsError: "",
                     // The chosen field and direction drive the sorted lesson list.
@@ -903,8 +911,9 @@
                         const availabilityMatches = this.availabilityFilter === 'all'
                             || (this.availabilityFilter === 'available' && Number(lesson.availability) > 0)
                             || (this.availabilityFilter === 'full' && Number(lesson.availability) <= 0)
+                        const minimumSpacesMatches = Number(lesson.availability) >= Number(this.minimumSpaces)
                         return teacherMatches && subjectMatches && locationMatches
-                            && minimumPriceMatches && maximumPriceMatches && availabilityMatches
+                            && minimumPriceMatches && maximumPriceMatches && availabilityMatches && minimumSpacesMatches
                     })
                 },
                 // Sort a copy so changing the display order does not reorder the source data.
@@ -1038,6 +1047,7 @@
                     this.minimumPrice = ''
                     this.maximumPrice = ''
                     this.availabilityFilter = 'all'
+                    this.minimumSpaces = 0
                     this.sortType = 'subject'
                     this.sortAscending = true
                     clearTimeout(this.searchTimer)
