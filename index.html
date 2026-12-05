@@ -627,6 +627,14 @@
                     </select>
                 </div>
                 <div class="filter-field">
+                    <label for="min-price-filter">Minimum price (£)</label>
+                    <input id="min-price-filter" v-model.number="minimumPrice" type="number" min="0" step="0.01" placeholder="No minimum">
+                </div>
+                <div class="filter-field">
+                    <label for="max-price-filter">Maximum price (£)</label>
+                    <input id="max-price-filter" v-model.number="maximumPrice" type="number" min="0" step="0.01" placeholder="No maximum">
+                </div>
+                <div class="filter-field">
                     <label for="availability-filter">Availability</label>
                     <select id="availability-filter" v-model="availabilityFilter">
                         <option value="all">All lessons</option>
@@ -812,6 +820,8 @@
                     selectedTeacherId: '',
                     selectedSubject: '',
                     selectedLocation: '',
+                    minimumPrice: '',
+                    maximumPrice: '',
                     availabilityFilter: 'all',
                     loadingLessons: true,
                     lessonsError: "",
@@ -887,10 +897,14 @@
                         const teacherMatches = !selectedTeacher || selectedTeacher.lessonIds.includes(String(lesson.id))
                         const subjectMatches = !this.selectedSubject || lesson.subject === this.selectedSubject
                         const locationMatches = !this.selectedLocation || lesson.location === this.selectedLocation
+                        const price = Number(lesson.price)
+                        const minimumPriceMatches = this.minimumPrice === '' || price >= Number(this.minimumPrice)
+                        const maximumPriceMatches = this.maximumPrice === '' || price <= Number(this.maximumPrice)
                         const availabilityMatches = this.availabilityFilter === 'all'
                             || (this.availabilityFilter === 'available' && Number(lesson.availability) > 0)
                             || (this.availabilityFilter === 'full' && Number(lesson.availability) <= 0)
-                        return teacherMatches && subjectMatches && locationMatches && availabilityMatches
+                        return teacherMatches && subjectMatches && locationMatches
+                            && minimumPriceMatches && maximumPriceMatches && availabilityMatches
                     })
                 },
                 // Sort a copy so changing the display order does not reorder the source data.
@@ -1021,6 +1035,8 @@
                     this.selectedTeacherId = ''
                     this.selectedSubject = ''
                     this.selectedLocation = ''
+                    this.minimumPrice = ''
+                    this.maximumPrice = ''
                     this.availabilityFilter = 'all'
                     this.sortType = 'subject'
                     this.sortAscending = true
