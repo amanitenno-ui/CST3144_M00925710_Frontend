@@ -549,6 +549,8 @@
             font-size: .78rem;
         }
         .active-filters .filter-chip:hover:not(:disabled) { background: #263c60; box-shadow: none; transform: none; }
+        .checkout-hint { margin: 0; color: #aab8cf; font-size: .88rem; }
+        .checkout-hint-ready { color: #89e3be; }
     </style>
 </head>
 <body>
@@ -750,6 +752,10 @@
                     <label for="customer-phone">Phone number:</label>
                     <input id="customer-phone" v-model="order.telephone" type="tel" pattern="[0-9]{5,16}" title="Use 5 to 16 digits only, without the + sign" inputmode="numeric" autocomplete="tel-national" required>
                 </p>
+                <p v-if="numberOfItems === 0" class="checkout-hint">Add at least one lesson before confirming your order.</p>
+                <p v-else-if="checkoutLoading" class="checkout-hint">Please wait while your order is submitted.</p>
+                <p v-else-if="!canCheckout" class="checkout-hint">Enter a name using letters and spaces, plus a phone number with digits only, to enable checkout.</p>
+                <p v-else class="checkout-hint checkout-hint-ready">Your details are valid. You can confirm your order.</p>
                 <!-- Enabled only after both name and phone number have been entered. -->
                 <button type="submit" :disabled="!canCheckout || checkoutLoading">
                     {{ checkoutLoading ? 'Submitting order…' : 'Confirm order' }}
