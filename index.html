@@ -679,8 +679,8 @@
                     </select>
                 </div>
                 <div class="filter-field">
-                    <label for="sort-order">Order</label>
-                    <select id="sort-order" v-model="sortAscending">
+                    <label for="sort-order">Sort direction</label>
+                    <select id="sort-order" v-model="sortAscending" aria-label="Sort direction">
                         <option :value="true">Ascending</option>
                         <option :value="false">Descending</option>
                     </select>
@@ -963,10 +963,14 @@
                     return [...this.filteredLessons].sort((first, second) => {
                         const firstValue = first[this.sortType]
                         const secondValue = second[this.sortType]
-                        if (typeof firstValue === "string") {
-                            return firstValue.localeCompare(secondValue) * direction
-                        }
-                        return (firstValue - secondValue) * direction
+                        const primaryOrder = typeof firstValue === 'number'
+                            ? firstValue - Number(secondValue)
+                            : String(firstValue ?? '').localeCompare(String(secondValue ?? ''), undefined, { sensitivity: 'base' })
+                        if (primaryOrder !== 0) return primaryOrder * direction
+
+                        // Equal prices/spaces stay in a predictable subject and ID order.
+                        const subjectOrder = String(first.subject || '').localeCompare(String(second.subject || ''), undefined, { sensitivity: 'base' })
+                        return subjectOrder || Number(first.id) - Number(second.id)
                     })
                 }
             },
