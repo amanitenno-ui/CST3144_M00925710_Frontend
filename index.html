@@ -776,6 +776,8 @@
     </div>
 
     <script type="module">
+        import { createTeacherOptions, filterLessons, sortLessons } from './catalog.mjs'
+
         const { createApp } = Vue
         // Use the local Express server for local development and Render for the hosted site.
         const API_BASE = ['localhost', '127.0.0.1'].includes(window.location.hostname)
@@ -911,26 +913,7 @@
                         && !this.checkoutLoading
                 },
                 teacherOptions() {
-                    const linkedTeachers = this.teachers.map(teacher => {
-                        const lessonIds = this.lessons
-                            .filter(lesson => (teacher.lessonIds || []).some(id => String(id) === String(lesson.id)))
-                            .map(lesson => String(lesson.id))
-                        return {
-                            id: String(teacher.id),
-                            name: `${teacher.firstName || ''} ${teacher.lastName || ''}`.trim(),
-                            lessonIds
-                        }
-                    }).filter(teacher => teacher.name && teacher.lessonIds.length)
-                    if (linkedTeachers.length) return linkedTeachers
-
-                    // The lesson documents already contain teacher names; use them if the optional
-                    // teachers collection has not been imported yet so this filter still works.
-                    return [...new Set(this.lessons.map(lesson => lesson.teacher).filter(Boolean))]
-                        .map(name => ({
-                            id: String(name),
-                            name,
-                            lessonIds: this.lessons.filter(lesson => lesson.teacher === name).map(lesson => String(lesson.id))
-                        }))
+                    return createTeacherOptions(this.lessons, this.teachers)
                 },
                 subjectOptions() {
                     return [...new Set(this.lessons.map(lesson => lesson.subject).filter(Boolean))]
@@ -958,37 +941,19 @@
                 // Apply text search and every selected filter before sorting the matching lessons.
                 filteredLessons() {
                     const source = this.searchTerm.trim() ? this.searchResults : this.lessons
-                    return source.filter(lesson => {
-                        const selectedTeacher = this.teacherOptions.find(item => item.id === String(this.selectedTeacherId))
-                        const teacherMatches = !selectedTeacher || selectedTeacher.lessonIds.includes(String(lesson.id))
-                        const subjectMatches = !this.selectedSubject || lesson.subject === this.selectedSubject
-                        const locationMatches = !this.selectedLocation || lesson.location === this.selectedLocation
-                        const price = Number(lesson.price)
-                        const minimumPriceMatches = this.minimumPrice === '' || price >= Number(this.minimumPrice)
-                        const maximumPriceMatches = this.maximumPrice === '' || price <= Number(this.maximumPrice)
-                        const availabilityMatches = this.availabilityFilter === 'all'
-                            || (this.availabilityFilter === 'available' && Number(lesson.availability) > 0)
-                            || (this.availabilityFilter === 'full' && Number(lesson.availability) <= 0)
-                        const minimumSpacesMatches = Number(lesson.availability) >= Number(this.minimumSpaces)
-                        return teacherMatches && subjectMatches && locationMatches
-                            && minimumPriceMatches && maximumPriceMatches && availabilityMatches && minimumSpacesMatches
-                    })
+                    return filterLessons(source, {
+                        teacherId: this.selectedTeacherId,
+                        subject: this.selectedSubject,
+                        location: this.selectedLocation,
+                        minimumPrice: this.minimumPrice,
+                        maximumPrice: this.maximumPrice,
+                        availability: this.availabilityFilter,
+                        minimumSpaces: this.minimumSpaces
+                    }, this.teacherOptions)
                 },
                 // Sort a copy so changing the display order does not reorder the source data.
                 sortedLessons() {
-                    const direction = this.sortAscending ? 1 : -1
-                    return [...this.filteredLessons].sort((first, second) => {
-                        const firstValue = first[this.sortType]
-                        const secondValue = second[this.sortType]
-                        const primaryOrder = typeof firstValue === 'number'
-                            ? firstValue - Number(secondValue)
-                            : String(firstValue ?? '').localeCompare(String(secondValue ?? ''), undefined, { sensitivity: 'base' })
-                        if (primaryOrder !== 0) return primaryOrder * direction
-
-                        // Equal prices/spaces stay in a predictable subject and ID order.
-                        const subjectOrder = String(first.subject || '').localeCompare(String(second.subject || ''), undefined, { sensitivity: 'base' })
-                        return subjectOrder || Number(first.id) - Number(second.id)
-                    })
+                    return sortLessons(this.filteredLessons, this.sortType, this.sortAscending)
                 }
             },
             methods: {
