@@ -730,6 +730,9 @@
             <template v-for="lesson in lessons" :key="lesson.id">
                 <section v-if="lessonCount(lesson.id) > 0">
                     <h2>{{ lesson.subject }}</h2>
+                    <p><strong>Teacher:</strong> {{ lesson.teacher }}</p>
+                    <p><strong>Location:</strong> {{ lesson.location }}</p>
+                    <p><strong>Schedule:</strong> {{ lesson.schedule }}</p>
                     <p>Quantity: {{ lessonCount(lesson.id) }}</p>
                     <p>Subtotal: £{{ lesson.price * lessonCount(lesson.id) }}</p>
                     <!-- Remove one copy and return its space to the lesson. -->
